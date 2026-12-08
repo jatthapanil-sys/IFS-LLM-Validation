@@ -1,0 +1,63 @@
+name: Quality Engineering CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qe-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  typescript-and-playwright-unit:
+    name: TypeScript + Playwright unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: TypeScript typecheck
+        run: npm run typecheck
+      - name: Playwright validator tests
+        run: npm run test:unit
+      - name: Upload Playwright report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-unit-report
+          path: |
+            playwright-report/
+            test-results/
+            reports/junit.xml
+          if-no-files-found: ignore
+          retention-days: 10
+
+  python-quality:
+    name: Python report-validator tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - name: Install Python dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Run Python tests
+        run: python -m pytest python/tests -q

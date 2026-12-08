@@ -1,0 +1,71 @@
+name: IFS WIS Integration Tests
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_ui_test:
+        description: Also run the optional browser UI test
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  ifs-wis-integration:
+    name: IFS WIS API integration
+    # Register a Windows self-hosted runner that can reach the private IFS host.
+    runs-on: [self-hosted, Windows, X64]
+    timeout-minutes: 60
+    env:
+      BASE_URL: ${{ secrets.BASE_URL }}
+      API_TOKEN: ${{ secrets.API_TOKEN }}
+      AUTH_SCHEME: ${{ vars.AUTH_SCHEME || 'Token' }}
+      USER_ID: ${{ vars.USER_ID || '271' }}
+      IGNORE_HTTPS_ERRORS: 'true'
+      RUN_UI_TEST: ${{ inputs.run_ui_test && 'true' || 'false' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - name: Validate required secrets
+        shell: pwsh
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:BASE_URL)) { throw 'Repository secret BASE_URL is required.' }
+          if ([string]::IsNullOrWhiteSpace($env:API_TOKEN)) { throw 'Repository secret API_TOKEN is required.' }
+      - name: Install Node dependencies
+        run: npm ci
+      - name: Install Chromium
+        run: npx playwright install chromium
+      - name: Install Python dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Run WIS end-to-end workflow
+        id: wis
+        run: npm run test:wis
+      - name: Validate generated WIS report
+        if: always() && steps.wis.outcome == 'success'
+        run: python -m python.runner
+      - name: Run optional UI test
+        if: inputs.run_ui_test == true && steps.wis.outcome == 'success'
+        run: npm run test:ui
+      - name: Upload integration artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ifs-wis-integration-${{ github.run_number }}
+          path: |
+            playwright-report/
+            test-results/
+            reports/
+          if-no-files-found: ignore
+          retention-days: 15

@@ -1,0 +1,50 @@
+name: Optional AI Quality Evaluation
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ai-evaluation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      LANGSMITH_API_KEY: ${{ secrets.LANGSMITH_API_KEY }}
+      LANGSMITH_TRACING: 'false'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - name: Verify AI provider secret
+        run: |
+          if [ -z "$OPENAI_API_KEY" ]; then
+            echo "OPENAI_API_KEY repository secret is required for AI evaluation."
+            exit 1
+          fi
+      - name: Install optional AI evaluation dependencies
+        run: python -m pip install -r requirements-ai.txt
+      - name: Run DeepEval example
+        run: python -m pytest python/ai_evaluation -q
+      - name: Run Promptfoo evaluation
+        run: npx --yes promptfoo@latest eval -c ai-evaluation/promptfooconfig.yaml --output ai-evaluation/promptfoo-results.json
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      - name: Upload AI evaluation results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-evaluation-results
+          path: ai-evaluation/promptfoo-results.json
+          if-no-files-found: ignore
+          retention-days: 15

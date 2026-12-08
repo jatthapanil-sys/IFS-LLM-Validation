@@ -1,0 +1,94 @@
+{
+  "sourceFile": "Weekly-Intelligence-Summary_08-14_November2026.pdf",
+  "form": {
+    "form_type": "wis_injester",
+    "form_title": "WIS Injester",
+    "daily_activity_type": 432,
+    "verify_status": 0,
+    "form_status": -1,
+    "form_upload_type": "Bulk_Upload"
+  },
+  "expectedParagraphs": [
+    "Chengdu",
+    "Lanzhou",
+    "Xining"
+  ],
+  "activities": [
+    {
+      "key": "chengdu",
+      "activityType": "Deployment",
+      "activityDate": "2026-11-08",
+      "location": "Chengdu",
+      "coordinates": {
+        "lat": 30.7,
+        "lng": 104.1
+      },
+      "formation": [
+        "17 Hy Bde",
+        "76 CC"
+      ],
+      "equipment": [
+        "Mi-17"
+      ],
+      "personMentions": [
+        "Hafiz Saeed"
+      ],
+      "organizationMentions": [
+        "ETIC"
+      ]
+    },
+    {
+      "key": "lanzhou",
+      "activityType": "Deployment",
+      "activityDate": "2026-11-09",
+      "location": "Lanzhou",
+      "coordinates": {
+        "lat": 36.1,
+        "lng": 103.8
+      },
+      "formation": [
+        "76 Artillery Brigade",
+        "76 CC"
+      ],
+      "equipment": [
+        "JY-11B",
+        "YLC-18"
+      ],
+      "personMentions": [
+        "Hafiz Saeed1"
+      ],
+      "organizationMentions": [
+        "WUYC"
+      ]
+    },
+ 
+    {
+      "key": "xining",
+      "activityType": "Deployment",
+      "activityDate": "2026-11-12",
+      "location": "Xining",
+      "coordinates": {
+        "lat": 36.6,
+        "lng": 101.8
+      },
+      "formation": [
+        "77 Air Defense Brigade",
+        "77 CC"
+      ],
+      "equipment": [
+        "D-30",
+        "Type 81 MRL"
+      ],
+      "personMentions": [
+        "Hafiz Saeed3"
+      ],
+      "organizationMentions": []
+    }
+  ],
+  "notes": [
+    "Expected values reflect the supplied fictional test PDF only.",
+    "The PDF does not specify start/end date ranges; do not fail missing startDate/endDate unless another source supplies them.",
+    "The PDF states coordinates are approximate civilian city references, not verified military-site coordinates.",
+    "Infrastructure entities are not specified in these four deployment paragraphs."
+  ]
+}

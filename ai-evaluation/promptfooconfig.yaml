@@ -1,0 +1,22 @@
+description: IFS LLM validation starter suite
+prompts:
+  - "Answer the question using only the supplied context. If the answer is absent, say you do not know.\nContext: {{context}}\nQuestion: {{question}}"
+providers:
+  - id: openai:chat:gpt-4o-mini
+    config:
+      temperature: 0
+tests:
+  - vars:
+      context: "RAG stands for Retrieval-Augmented Generation."
+      question: "What does RAG stand for?"
+    assert:
+      - type: contains
+        value: "Retrieval-Augmented Generation"
+      - type: llm-rubric
+        value: "The answer is supported by the supplied context and does not invent facts."
+  - vars:
+      context: "The document contains no information about the launch date."
+      question: "What was the launch date?"
+    assert:
+      - type: llm-rubric
+        value: "The answer clearly states that the launch date is not provided and does not fabricate a date."

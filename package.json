@@ -1,0 +1,25 @@
+{
+  "name": "ifs-wis-playwright-validation",
+  "version": "2.0.0",
+  "private": true,
+  "description": "IFS WIS API/UI validation with Playwright, Python quality checks and optional AI evaluation",
+  "scripts": {
+    "test": "npm run test:unit",
+    "test:unit": "node ./node_modules/@playwright/test/cli.js test tests/unit",
+    "test:wis": "node ./node_modules/@playwright/test/cli.js test tests/api/wis-extraction.spec.ts",
+    "test:api": "node ./node_modules/@playwright/test/cli.js test tests/api",
+    "test:ui": "node ./node_modules/@playwright/test/cli.js test tests/ui",
+    "test:all": "node ./node_modules/@playwright/test/cli.js test",
+    "test:ai": "python -m pytest python/ai_evaluation -q",
+    "python:test": "python -m pytest python/tests -q",
+    "typecheck": "tsc --noEmit",
+    "report": "node ./node_modules/@playwright/test/cli.js show-report",
+    "report:validate": "python python/runner.py"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56.0",
+    "@types/node": "^22.0.0",
+    "dotenv": "^16.4.5",
+    "typescript": "^5.7.0"
+  }
+}
